@@ -1,0 +1,8 @@
+/* Control geometry extracted from the desktop reference. */
+@media(min-width:701px){nav button:first-child{width:166px}nav button:last-child{width:150px}}
+.view-settings input[type=range]{appearance:none;-webkit-appearance:none;background:transparent}
+.view-settings input[type=range]::-webkit-slider-runnable-track{height:7px;background:#d9dde0;border-radius:5px}
+.view-settings input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;margin-top:-6px;width:19px;height:19px;border:3px solid #2784ee;border-radius:50%;background:#fff}
+.view-settings input[type=range]::-moz-range-track{height:7px;background:#d9dde0;border-radius:5px}
+.view-settings input[type=range]::-moz-range-progress{height:7px;background:#2784ee;border-radius:5px}
+.view-settings input[type=range]::-moz-range-thumb{width:14px;height:14px;border:3px solid #2784ee;border-radius:50%;background:#fff}

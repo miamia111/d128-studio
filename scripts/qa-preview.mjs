@@ -1,0 +1,12 @@
+import {chromium} from 'playwright';
+import fs from 'node:fs';
+fs.mkdirSync('qa',{recursive:true});
+const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--no-first-run','--no-default-browser-check']});
+const page=await browser.newPage({viewport:{width:1568,height:1004},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+await page.goto(process.env.QA_URL??'http://127.0.0.1:4181/');
+await page.getByRole('button',{name:'Walk',exact:true}).waitFor({state:'visible'});
+await page.waitForFunction(()=>window.__studio?.ready,{timeout:120000});
+await page.screenshot({path:'qa/desktop.png'});
+console.log(JSON.stringify({errors,diagnostics:await page.evaluate(()=>({camera:window.__studio.camera.position.toArray(),segments:window.__studio.segments.length,counts:Object.fromEntries(Object.entries(window.__studio.groups).map(([k,v])=>[k,v.filter(o=>o.isMesh).length])),render:window.__studio.renderer.info.render,triangles:window.__studio.renderer.info.render.triangles,geometries:window.__studio.renderer.info.memory.geometries})),copy:await page.locator('body').innerText()},null,2));
+await browser.close();

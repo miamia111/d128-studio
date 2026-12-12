@@ -1,0 +1,1 @@
+{"floor": -0.231838107, "units": "metres", "bake": {"engine": "Cycles", "samples": 256, "atlas": 2048, "passes": ["diffuse direct", "diffuse indirect", "diffuse color"]}, "bounds": [-9.57, 9.7, -3.35, 3.73]}
