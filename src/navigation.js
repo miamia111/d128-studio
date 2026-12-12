@@ -38,27 +38,27 @@ export function collisionSegments(meshes) {
   return result;
 }
 
-export function isClear(x,z,segments,furniture=true) {
+export function isClear(x,z,segments,furniture=true,movable=true) {
   if(x < -9.3 || x > 9.4 || z < -3.05 || z > 3.48)return false;
-  return !segments.some(s=>(furniture || s.category!=='furniture')&&segmentDistance(x,z,s.a,s.b)<RADIUS);
+  return !segments.some(s=>(furniture || s.category!=='furniture')&&(movable || s.category!=='movable')&&segmentDistance(x,z,s.a,s.b)<RADIUS);
 }
 
-export function moveWithCollision(position,dx,dz,segments,furniture=true) {
+export function moveWithCollision(position,dx,dz,segments,furniture=true,movable=true) {
   // Small substeps prevent thin-wall tunnelling, even after a dropped frame.
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.06));
   let x=position.x,z=position.z;
   for(let i=0;i<steps;i++){
-    if(isClear(x+dx/steps,z,segments,furniture))x+=dx/steps;
-    if(isClear(x,z+dz/steps,segments,furniture))z+=dz/steps;
+    if(isClear(x+dx/steps,z,segments,furniture,movable))x+=dx/steps;
+    if(isClear(x,z+dz/steps,segments,furniture,movable))z+=dz/steps;
   }
   return {x,z};
 }
 
-export function nearestClear(x,z,segments,furniture=true) {
-  if(isClear(x,z,segments,furniture))return {x,z};
+export function nearestClear(x,z,segments,furniture=true,movable=true) {
+  if(isClear(x,z,segments,furniture,movable))return {x,z};
   for(let r=.1;r<3;r+=.1)for(let a=0;a<Math.PI*2;a+=Math.PI/16){
     const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
-    if(isClear(px,pz,segments,furniture))return {x:px,z:pz};
+    if(isClear(px,pz,segments,furniture,movable))return {x:px,z:pz};
   }
   throw new Error('No accessible viewpoint found.');
 }

@@ -17,7 +17,7 @@ Both the reference and the latest production screenshots were opened using `view
 | Typography | Bold compact title, medium section labels, quieter control text | Explicit 32 px desktop title, 23 px panel title, 15–17 px controls. System sans-serif is used rather than an unidentified generated font. Mobile labels are deliberately reduced; no default browser button typography remains. |
 | Palette | White surfaces, cool light-gray canvas, charcoal text, blue switches | White #fff, canvas #edf0f2, text #202830 and accent #2784ee. No gradients, canvas color overlay or decorative icons added. |
 | Control geometry | Fine borders, compact rounded buttons, white slider thumb with blue outline | Header button widths and slider thumb were corrected after comparison. The small panel uses the same compact stack, divider and restrained shadow. |
-| Scene treatment | Studio fills most of the canvas; the concept depicts an illustrative model | The actual measured model replaces the illustration. Geometry, imported art and baked lighting determine its appearance. The source model's dark wall regions, floor response and geometry differ from the illustrative concept; these are intentional content differences. No screenshot is used as the renderer. |
+| Scene treatment | Studio fills most of the canvas; the concept depicts an illustrative model | The actual measured model replaces the illustration. Geometry and imported art determine its appearance. A subsequent user review identified dark floor/wall regions as a bake fault, rather than an intentional material difference; this has been corrected. No screenshot is used as the renderer. |
 | 3D annotation readability | Spatial dimension labels | Real mesh labels remain fixed in space. Mirrored overlapping front/reverse labels were found in production screenshots and repaired using per-label surface normals; the appropriate face is selected by camera position. Frame width 195.3 cm and height 65.1 cm are now readable from inside. |
 | Responsive behavior | Desktop panel and full-width canvas | On narrow screens the settings panel collapses, touch movement controls appear in walk mode, and camera framing fits the room. No horizontal overflow at tested sizes. A long room necessarily appears smaller in portrait overview. |
 
@@ -46,10 +46,25 @@ There are no extra marketing headings, captions, badges, cards or counters.
 
 ## Export and privacy
 
-The GLB is approximately 33.26 MB with 29 embedded images. Static architecture uses a real 2048 px, 256-sample Cycles diffuse bake. High-detail art frames and figures are simplified only for the web export. The authoring scene is not saved by the export workflow.
+The revised GLB is approximately 40 MB with 30 embedded images. Static architecture uses two real 2048 px, 256-sample Cycles diffuse bakes, for closed and open layouts. High-detail art frames are simplified only for the web export. Figure and hair topology is preserved; microscopic fur shells are omitted. The authoring scene is not saved by the export workflow.
 
 Source scans, source video, authoring files and local paths are not in the project. Only category, collision and annotation-facing metadata are retained in the GLB. Approximately 27 KB of embedded image metadata was removed without re-encoding pixels; the final embedded-image EXIF scan reports zero. Public filenames are generic and contain no geographic coordinates.
 
 ## Remaining rendering limits
 
 Glass, skin, microdetail and view-dependent reflections are approximations. Baked lighting remains static, including furniture shadows when Furniture is switched off. Some close-up bake grain remains. The initial model download is substantial for a slow mobile connection. The model is a reference for studio planning and does not certify surveyed building dimensions.
+
+## Material and layout repair
+
+The user requested brighter, correctly rendered floor/wall/door surfaces, a straight wall-mounted painting, complete hair and a Movable walls switch. The extra switch is an explicitly requested extension of the concept; all other chrome and English wording remain consistent.
+
+- The open room shell's floor normal pointed down and perimeter normals pointed away from the occupied interior. Baking these sides caused the dark regions. Interior bake directions and mirrored door normals were corrected. Source texture coordinates were pinned before creating the bake atlas.
+- The two paintings on opposite partition faces had approximately 2.61 degrees of intrinsic mesh tilt. Their planes were squared to the wall, with 4 mm back clearance.
+- Whole-figure decimation was removed, preserving all hair cards and the remaining figure topology. Hair uses two-sided alpha-tested rendering with a lower cutoff and alpha-to-coverage. Close views from both sides were inspected.
+- Movable partitions now form their own export mesh. Hidden partitions have no collision; restoring them resolves an intersecting camera to the nearest clear point. Attached artwork and partition measurements follow their visibility.
+- Closed/open architecture has separate light bakes. Switching layouts replaces the bake together with the walls.
+- Four navigation tests pass, including hidden-wall passage and restored collision. The local browser test stops near x = 6.32 m with the wall present, then reaches approximately x = 7.99 m after it is hidden. No captured page errors.
+- The in-app browser was retried and still failed on its network-policy integration. Local Chrome/Playwright was used for the targeted visual and interaction checks. No new decorative controls or copy were added beyond Movable walls.
+- The overview camera near plane was increased to 0.50 m to preserve depth precision for overlapping wall skins when the full model is viewed from a distance on portrait screens. Walk mode retains its 0.05 m near plane. The resulting mobile overview was inspected and the dark overlap patches were removed.
+
+Repair views: [hair detail](hair-detail.png), [painting alignment](painting-detail.png), [open layout](open-layout.png).

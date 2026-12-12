@@ -14,7 +14,7 @@ function Movement({viewer}){
 function App(){
   const host=useRef(),viewer=useRef();
   const [state,setState]=useState({mode:'Overview',progress:0,ready:false,error:null});
-  const [visibility,setVisibility]=useState({dimensions:false,people:true,furniture:true});
+  const [visibility,setVisibility]=useState({dimensions:false,movable:true,people:true,furniture:true});
   const [eye,setEye]=useState(1.6),[expanded,setExpanded]=useState(false);
   useEffect(()=>{
     try{viewer.current=new StudioViewer(host.current,patch=>setState(s=>({...s,...patch})));if(import.meta.env.DEV)window.__studio=viewer.current;}
@@ -38,7 +38,7 @@ function App(){
         <div className="panel-content"><h2>Explore</h2><div className="destinations">
           {['Entrance','Window display','Studio interior'].map(name=><button key={name} disabled={!state.ready} className={state.viewpoint===name&&state.mode==='Walk'?'selected':''} onClick={()=>{viewer.current?.goTo(name);setExpanded(false);}}>{name}</button>)}
         </div><div className="view-settings"><h3>View settings</h3>
-          {Object.entries(visibility).map(([category,checked])=><Toggle key={category} name={category[0].toUpperCase()+category.slice(1)} checked={checked} onChange={value=>toggle(category,value)} disabled={!state.ready}/>)}
+          {Object.entries(visibility).map(([category,checked])=><Toggle key={category} name={category==='movable'?'Movable walls':category[0].toUpperCase()+category.slice(1)} checked={checked} onChange={value=>toggle(category,value)} disabled={!state.ready}/>)}
           <label className="height-label" htmlFor="eye-height"><span>Eye height</span><output>{eye.toFixed(2)} m</output></label>
           <input id="eye-height" aria-label="Eye height" type="range" min="1.2" max="1.9" step=".01" value={eye} disabled={!state.ready} onChange={e=>{const value=Number(e.target.value);setEye(value);viewer.current?.setEye(value);}}/>
         </div></div>

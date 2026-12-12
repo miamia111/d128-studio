@@ -13,7 +13,8 @@ const viewpoints={
 export class StudioViewer {
   constructor(host,onState){
     this.host=host;this.onState=onState;this.mode='Overview';this.eye=1.6;
-    this.visibility={dimensions:false,people:true,furniture:true};
+    this.visibility={dimensions:false,movable:true,people:true,furniture:true};
+    this.layoutVariants=[];this.partitionDimensions=[];this.wallMountedObjects=[];
     this.keys=new Set();this.touch={x:0,z:0};this.segments=[];this.groups={};this.labels=[];this.cleanups=[];
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#edf0f2');
     this.camera=new THREE.PerspectiveCamera(42,1,.05,180);this.camera.rotation.order='YXZ';
@@ -71,7 +72,7 @@ export class StudioViewer {
   }
   async load(){
     try{
-      const gltf=await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/studio.glb`,e=>{
+      const gltf=await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/studio.glb?v=20261212-2`,e=>{
         this.onState({progress:e.total?Math.min(95,Math.round(e.loaded/e.total*95)):null});
       });
       if(this.disposed){this.disposeModel(gltf.scene);return;}
@@ -81,12 +82,16 @@ export class StudioViewer {
         let ancestor=o,category;
         while(ancestor&&!category){category=ancestor.userData.category;ancestor=ancestor.parent;}
         if(category){o.userData.category=category;(this.groups[category]??=[]).push(o);}
+        if(o.userData.layout)this.layoutVariants.push(o);
+        if(o.userData.partitionDimension)this.partitionDimensions.push(o);
+        if(o.userData.attachedToMovable)this.wallMountedObjects.push(o);
         if(o.userData.labelNormal){this.labels.push({object:o,normal:new THREE.Vector3(...o.userData.labelNormal),center:o.getWorldPosition(new THREE.Vector3())});}
         if(!o.isMesh)return;
-        if(['architecture','windows','furniture'].includes(category))solids.push(o);
+        if(['architecture','movable','windows','furniture'].includes(category)&&o.userData.layout!=='open')solids.push(o);
         const mats=Array.isArray(o.material)?o.material:[o.material];
         mats.forEach(m=>{
           if(m.map)m.map.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
+          if(category==='people'&&m.alphaMap&&m.color.r<.15&&m.color.g<.1){m.side=THREE.DoubleSide;m.alphaTest=.12;m.transparent=false;m.depthWrite=true;m.alphaToCoverage=true;m.needsUpdate=true;}
           if(m.transmission>0){
             // Stable single-pass glazing on integrated/mobile graphics.
             m.transmission=0;m.transparent=true;m.opacity=.18;m.depthWrite=false;m.roughness=.12;
@@ -97,13 +102,17 @@ export class StudioViewer {
       this.segments=collisionSegments(solids);
       for(const [category,visible] of Object.entries(this.visibility))this.setVisible(category,visible);
       this.ready=true;this.onState({ready:true,progress:100});
+      if(import.meta.env.DEV){
+        const preset={lighting:[[3,15,12],[0,-.2,0]],painting:[[3,1.45,1.65],[1.78,1.2,.48]],hair:[[-7,1.4,.95],[-7,1.29,1.53]],'hair-back':[[-6.75,1.5,2],[-7,1.3,1.53]]}[new URLSearchParams(location.search).get('review')];
+        if(preset){this.camera.near=.02;this.camera.updateProjectionMatrix();this.controls.minDistance=.1;this.controls.target.set(...preset[1]);this.camera.position.set(...preset[0]);this.controls.update();}
+      }
     }catch(error){console.error(error);this.onState({error:'The studio could not be loaded. Check the connection and try again.'});}
   }
   setVisible(category,visible){
     this.visibility[category]=visible;
     (this.groups[category]??[]).forEach(o=>o.visible=visible);
-    if(this.ready&&category==='furniture'&&visible&&this.mode==='Walk'){
-      const p=nearestClear(this.camera.position.x,this.camera.position.z,this.segments,true);
+    if(this.ready&&['furniture','movable'].includes(category)&&visible&&this.mode==='Walk'){
+      const p=nearestClear(this.camera.position.x,this.camera.position.z,this.segments,this.visibility.furniture,this.visibility.movable);
       this.camera.position.x=p.x;this.camera.position.z=p.z;
     }
   }
@@ -115,6 +124,8 @@ export class StudioViewer {
   }
   reset(){
     if(this.mode==='Walk'){this.goTo('Entrance');return;}
+    // Keep enough depth precision to separate close wall skins in distant overview views.
+    this.camera.near=.5;this.camera.updateProjectionMatrix();
     this.controls.target.set(-.8,FLOOR,0);
     const aspect=this.host.clientWidth/Math.max(1,this.host.clientHeight);
     const scale=Math.max(1,1.6/aspect);
@@ -124,7 +135,8 @@ export class StudioViewer {
     if(!this.ready)return;
     const v=viewpoints[name];if(!v)return;
     this.mode='Walk';this.controls.enabled=false;this.keys.clear();this.touch={x:0,z:0};
-    const p=nearestClear(...v.position,this.segments,this.visibility.furniture);
+    this.camera.near=.05;this.camera.updateProjectionMatrix();
+    const p=nearestClear(...v.position,this.segments,this.visibility.furniture,this.visibility.movable);
     this.camera.position.set(p.x,FLOOR+this.eye,p.z);
     this.camera.lookAt(v.target[0],FLOOR+this.eye-.05,v.target[1]);
     this.onState({mode:'Walk',viewpoint:name});
@@ -141,7 +153,7 @@ export class StudioViewer {
       if(magnitude){
         x/=Math.max(1,magnitude);z/=Math.max(1,magnitude);
         const a=this.camera.rotation.y,speed=1.65*dt;
-        const next=moveWithCollision(this.camera.position,(x*Math.cos(a)-z*Math.sin(a))*speed,(-x*Math.sin(a)-z*Math.cos(a))*speed,this.segments,this.visibility.furniture);
+        const next=moveWithCollision(this.camera.position,(x*Math.cos(a)-z*Math.sin(a))*speed,(-x*Math.sin(a)-z*Math.cos(a))*speed,this.segments,this.visibility.furniture,this.visibility.movable);
         this.camera.position.x=next.x;this.camera.position.z=next.z;
       }
     }else this.controls.update();
@@ -149,6 +161,9 @@ export class StudioViewer {
       const p=this.camera.position,c=label.center,n=label.normal;
       label.object.visible=this.visibility.dimensions&&((p.x-c.x)*n.x+(p.y-c.y)*n.y+(p.z-c.z)*n.z)>.005;
     }
+    for(const o of this.layoutVariants)o.visible=o.userData.layout===(this.visibility.movable?'closed':'open');
+    for(const o of this.partitionDimensions){if(!o.userData.labelNormal)o.visible=this.visibility.dimensions&&this.visibility.movable;else if(!this.visibility.movable)o.visible=false;}
+    for(const o of this.wallMountedObjects)o.visible=this.visibility.movable;
     this.renderer.render(this.scene,this.camera);
   }
   disposeModel(model){

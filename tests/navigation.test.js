@@ -18,3 +18,9 @@ test('hidden furniture no longer blocks movement and viewpoint recovery is safe'
  const recovered=nearestClear(0,0,segments);assert.ok(isClear(recovered.x,recovered.z,segments));
  assert.equal(segmentDistance(3,4,[0,0],[0,0]),5);
 });
+test('hidden movable walls allow passage; restoring them restores collision',()=>{
+ const wall={a:[0,-2],b:[0,2],category:'movable'};
+ assert.ok(moveWithCollision({x:-1,z:0},2,0,[wall],true,true).x<0);
+ assert.ok(moveWithCollision({x:-1,z:0},2,0,[wall],true,false).x>.9);
+ const clear=nearestClear(0,0,[wall],true,true);assert.ok(isClear(clear.x,clear.z,[wall],true,true));
+});

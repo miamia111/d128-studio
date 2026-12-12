@@ -6,13 +6,13 @@ let binary=bytes.subarray(20+jsonLength+8);
 function clean(value){
  if(!value||typeof value!=='object')return;
  if(value.extras){
-  const {category,solid,labelNormal}=value.extras;delete value.extras;
-  if(category)value.extras={category,...(solid?{solid:true}:{}),...(labelNormal?{labelNormal}:{})};
+  const {category,solid,labelNormal,layout,partitionDimension,attachedToMovable}=value.extras;delete value.extras;
+  if(category)value.extras={category,...(solid?{solid:true}:{}),...(labelNormal?{labelNormal}:{}),...(layout?{layout}:{}),...(partitionDimension?{partitionDimension:true}:{}),...(attachedToMovable?{attachedToMovable:true}:{})};
  }
  for(const child of Object.values(value))clean(child);
 }
 const facingPath=new URL('../qa/label-facing.json',import.meta.url);
-if(fs.existsSync(facingPath)){
+if(fs.existsSync(facingPath)&&!json.nodes.some(n=>n.extras?.labelNormal)){
  const facing=JSON.parse(fs.readFileSync(facingPath));
  for(const [name,normal] of Object.entries(facing)){
   const node=json.nodes.find(n=>n.name===name);
