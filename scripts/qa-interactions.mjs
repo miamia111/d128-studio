@@ -43,7 +43,7 @@ results.checks.push('All three destinations enter walk mode at the selected eye 
 const eye=page.getByLabel('Eye height',{exact:true});await eye.focus();await eye.press('End');
 for(let i=0;i<10;i++)await eye.press('ArrowLeft');
 assert.equal(await eye.inputValue(),'1.8');assert.ok(Math.abs((await camera())[1]-1.568161893)<.0001);
-await page.locator('canvas').focus();const beforeWalk=await camera();
+await page.locator('.viewport canvas').focus();const beforeWalk=await camera();
 await page.keyboard.down('d');await page.waitForTimeout(4000);await page.keyboard.up('d');
 const afterWalk=await camera();assert.ok(afterWalk[0]>beforeWalk[0]+.5);assert.ok(afterWalk[0]<6.4);
 results.walk={before:beforeWalk,after:afterWalk};

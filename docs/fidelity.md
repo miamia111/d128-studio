@@ -36,10 +36,10 @@ There are no extra marketing headings, captions, badges, cards or counters.
 
 ## Functional evidence
 
-- `npm test`: three passing collision/navigation tests cover thin-wall tunnelling, sliding, actual mesh openings, hidden-furniture collision and safe viewpoint recovery.
+- `npm test`: seven passing navigation/map tests cover thin-wall tunnelling, sliding, actual mesh openings, hidden-furniture collision, safe viewpoint recovery, camera FOV and map occlusion.
 - Development browser checks: real GLB loading; orbit drag and reset; all destinations; all visibility switches; keyboard walking; range-input eye height; collapsed mobile settings; touch-style hold controls; no page errors.
 - Walking starts at x = 2.80 m and stops around x = 6.32 m at the right partition, rather than crossing it. Eye height 1.80 m places the camera at world y = 1.5682 m, relative to floor y = −0.2318 m.
-- The scene produces approximately 340,345 visible triangles and 299 draw calls in the tested default overview, reduced from approximately 1.71 million triangles in the first web export.
+- The latest scene produces approximately 509,185 visible triangles and 300 draw calls in the tested default overview, reduced from approximately 1.71 million triangles in the first web export. Full figure topology and the added hair cards account for the increase from the earlier 340,345-triangle version.
 - Production build checked separately: GLB, local scripts and textures load; viewpoint and Dimensions controls work; no page or console errors. All production resources are same-origin or embedded blobs.
 - The deployed [GitHub Pages site](https://miamia111.github.io/d128-studio/) was also opened in Chrome. The model, viewpoints and readable 3D dimensions loaded successfully with zero captured page or console errors at desktop and mobile viewport sizes. GitHub Actions build and deployment completed successfully.
 - `npm run build`: passes without bundle-size warnings after splitting engine and React chunks.
@@ -68,3 +68,13 @@ The user requested brighter, correctly rendered floor/wall/door surfaces, a stra
 - The overview camera near plane was increased to 0.50 m to preserve depth precision for overlapping wall skins when the full model is viewed from a distance on portrait screens. Walk mode retains its 0.05 m near plane. The resulting mobile overview was inspected and the dark overlap patches were removed.
 
 Repair views: [hair detail](hair-detail.png), [painting alignment](painting-detail.png), [open layout](open-layout.png).
+
+## Shaved-side hair fill, dark background and synchronized plan
+
+The user's second hair report correctly identified a remaining exposed temple on the second figure. The previous change preserved the original asymmetric undercut; it did not fill that area. The repaired export now mirrors 2,823 original hair-card faces from the covered side to the shaved side on each figure. Strand UVs, color and normal detail are preserved. Front, both sides, back and top views were inspected on the marked figure; the exposed patch is covered.
+
+The pale canvas is intentionally replaced with #282d33 at the user's request. The upper-right Floor plan is another requested extension of the original concept. Existing navigation, type hierarchy, controls and white panels remain; a dark mode-label backing improves contrast against light walls. The added map copy is English. These are intentional deviations from the original reference.
+
+The map is generated from the model's wall intersections. Camera position, heading and aspect-correct horizontal FOV are synchronized in Walk mode; the four-metre local cone is clipped at opaque walls. Movable walls and their occlusion follow the existing visibility switch.
+
+Seven unit tests pass, including map ray/wall intersection, camera FOV math and hidden partition behavior. Browser checks confirm actual camera position (2.800, 1.130) matches the drawn marker, a 0.52 rad turn updates its heading, and horizontal FOV changes from approximately 1.1647 rad on desktop to 0.4078 rad on mobile. The requested dark palette, new map location and hair fill were visually inspected, with no captured page or console errors.

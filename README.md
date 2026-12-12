@@ -12,6 +12,7 @@ An English-language Three.js MVP for exploring a studio model in a browser.
 - Switch **Dimensions**, **Movable walls**, **People** and **Furniture** independently. Dimensions are actual 3D meshes.
 - Hiding **Movable walls** also disables their collision and hides their attached pictures and partition labels. Showing them restores collision and moves the camera clear if necessary. The open layout has its own lighting bake, so removed walls leave no baked wall shadows.
 - Adjust **Eye height** between 1.20 m and 1.90 m. The default is 1.60 m above the studio floor.
+- **Floor plan:** the map at the upper right follows the model's walls and window openings. In Walk mode, the cyan marker tracks the camera, the short line shows its heading, and the shaded area shows its horizontal field of view over a four-metre local range, clipped by opaque walls. The map updates when movable walls are hidden. Its cone angle follows the actual camera aspect ratio, including on portrait screens.
 
 Walking uses a 0.20 m body radius and collision segments derived from the actual architecture at two body heights, preserving openings between walls. The MVP stays on one floor and does not simulate stairs or movable objects.
 
@@ -39,6 +40,8 @@ Static architecture uses an actual **Cycles diffuse lighting bake**, including d
 This is an approximation of the authoring render. Glass uses a lightweight transparent approximation. Skin, fine hair, reflections, microgeometry and view-dependent lighting can differ from Cycles. The static bake includes the display configuration at export time; hiding furniture does not remove its baked shadows. Changing the model or lighting requires re-exporting and rebaking. Some bake grain remains at close range.
 
 The web export simplifies high-detail frames, removes microscopic fur shells, and limits other textures to 1024 px. Figure and hair topology is preserved to avoid gaps in the hair cards. The two architectural bakes remain 2048 px. The original authoring model was not modified or saved by this workflow. The current GLB is approximately 40 MB, so the initial load can take time on mobile networks. Browser viewport tests do not substitute for testing on older physical phones.
+
+The reference figure originally had an asymmetric shaved-side hairstyle. The web model adds 2,823 matching strand faces to each female figure, covering that side with the existing hair color, alpha texture and normal detail. The viewport background is neutral charcoal (#282d33); this changes the surrounding backdrop without altering the model's lighting.
 
 ## Privacy and publishing
 

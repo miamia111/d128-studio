@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {StudioViewer} from './viewer.js';
 import './style.css';
 import './refinements.css';
+import './minimap.css';
 
 function Toggle({name,checked,onChange,disabled}){
   return <label className="setting"><span>{name}</span><input type="checkbox" role="switch" checked={checked} onChange={e=>onChange(e.target.checked)} disabled={disabled}/></label>;
@@ -12,12 +13,12 @@ function Movement({viewer}){
   return <div className="movement" aria-label="Walk controls">{button('Forward',0,1)}<div>{button('Left',-1,0)}{button('Back',0,-1)}{button('Right',1,0)}</div></div>;
 }
 function App(){
-  const host=useRef(),viewer=useRef();
+  const host=useRef(),viewer=useRef(),mapCanvas=useRef();
   const [state,setState]=useState({mode:'Overview',progress:0,ready:false,error:null});
   const [visibility,setVisibility]=useState({dimensions:false,movable:true,people:true,furniture:true});
   const [eye,setEye]=useState(1.6),[expanded,setExpanded]=useState(false);
   useEffect(()=>{
-    try{viewer.current=new StudioViewer(host.current,patch=>setState(s=>({...s,...patch})));if(import.meta.env.DEV)window.__studio=viewer.current;}
+    try{viewer.current=new StudioViewer(host.current,patch=>setState(s=>({...s,...patch})),mapCanvas.current);if(import.meta.env.DEV)window.__studio=viewer.current;}
     catch{setState(s=>({...s,error:'This browser could not start the 3D view. Try a browser with WebGL 2 support.'}));}
     return ()=>{viewer.current?.dispose();if(import.meta.env.DEV)delete window.__studio;};
   },[]);
@@ -31,6 +32,10 @@ function App(){
     <main>
       <div ref={host} className="viewport"/>
       <h2 className="mode-label">{state.mode}</h2>
+      <aside className="minimap" aria-label="Studio floor plan" hidden={!state.ready}>
+        <div className="minimap-heading">Floor plan<span>{state.mode==='Walk'?'Live view':'Overview'}</span></div>
+        <canvas ref={mapCanvas} aria-label="Studio floor plan. In Walk mode, the cyan marker shows your position and the shaded cone shows your field of view."/>
+      </aside>
       {!state.ready&&!state.error&&<div className="loading" role="status"><strong>Loading the studio</strong><p>{state.progress===null?'Preparing the model…':`${state.progress}%`}</p><progress aria-label="Model loading" max="100" value={state.progress??undefined}/></div>}
       {state.error&&<div className="loading error" role="alert"><strong>Unable to display the studio</strong><p>{state.error}</p><button onClick={()=>location.reload()}>Try again</button></div>}
       <aside className={`panel ${expanded?'expanded':''}`} aria-label="Explore and view settings">

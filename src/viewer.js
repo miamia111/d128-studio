@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FLOOR, collisionSegments, moveWithCollision, nearestClear } from './navigation.js';
+import {MiniMap} from './minimap.js';
 
 const viewpoints={
   Entrance:{position:[-8,-1.5],target:[-7,2.3]},
@@ -11,12 +12,13 @@ const viewpoints={
 };
 
 export class StudioViewer {
-  constructor(host,onState){
+  constructor(host,onState,mapCanvas){
     this.host=host;this.onState=onState;this.mode='Overview';this.eye=1.6;
     this.visibility={dimensions:false,movable:true,people:true,furniture:true};
     this.layoutVariants=[];this.partitionDimensions=[];this.wallMountedObjects=[];
     this.keys=new Set();this.touch={x:0,z:0};this.segments=[];this.groups={};this.labels=[];this.cleanups=[];
-    this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#edf0f2');
+    this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#282d33');
+    this.minimap=mapCanvas?new MiniMap(mapCanvas):null;
     this.camera=new THREE.PerspectiveCamera(42,1,.05,180);this.camera.rotation.order='YXZ';
     this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -72,7 +74,7 @@ export class StudioViewer {
   }
   async load(){
     try{
-      const gltf=await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/studio.glb?v=20261212-2`,e=>{
+      const gltf=await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}assets/studio.glb?v=20261212-3`,e=>{
         this.onState({progress:e.total?Math.min(95,Math.round(e.loaded/e.total*95)):null});
       });
       if(this.disposed){this.disposeModel(gltf.scene);return;}
@@ -100,6 +102,7 @@ export class StudioViewer {
         });
       });
       this.segments=collisionSegments(solids);
+      this.minimap?.setScene(this.segments);
       for(const [category,visible] of Object.entries(this.visibility))this.setVisible(category,visible);
       this.ready=true;this.onState({ready:true,progress:100});
       if(import.meta.env.DEV){
@@ -165,6 +168,7 @@ export class StudioViewer {
     for(const o of this.partitionDimensions){if(!o.userData.labelNormal)o.visible=this.visibility.dimensions&&this.visibility.movable;else if(!this.visibility.movable)o.visible=false;}
     for(const o of this.wallMountedObjects)o.visible=this.visibility.movable;
     this.renderer.render(this.scene,this.camera);
+    this.minimap?.update(this.camera,this.mode,this.visibility,t);
   }
   disposeModel(model){
     const textures=new Set(),materials=new Set(),geometries=new Set();
@@ -173,6 +177,6 @@ export class StudioViewer {
   }
   dispose(){
     this.disposed=true;this.renderer.setAnimationLoop(null);this.cleanups.forEach(fn=>fn());this.resizeObserver.disconnect();
-    this.controls.dispose();if(this.model)this.disposeModel(this.model);this.environment.dispose();this.renderer.dispose();this.renderer.domElement.remove();
+    this.controls.dispose();this.minimap?.dispose();if(this.model)this.disposeModel(this.model);this.environment.dispose();this.renderer.dispose();this.renderer.domElement.remove();
   }
 }

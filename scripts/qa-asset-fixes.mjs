@@ -17,10 +17,10 @@ for(const view of ['lighting','painting','hair','hair-back']){
   assert.ok(await page.evaluate(()=>window.__studio.layoutVariants.every(o=>o.visible===(o.userData.layout==='closed'))));
  }
 }
-await page.getByRole('button',{name:'Studio interior',exact:true}).click();await page.locator('canvas').focus();
+await page.getByRole('button',{name:'Studio interior',exact:true}).click();await page.locator('.viewport canvas').focus();
 await page.keyboard.down('d');await page.waitForTimeout(4000);await page.keyboard.up('d');
 const closed=await page.evaluate(()=>window.__studio.camera.position.x);assert.ok(closed<6.4);
-await page.getByRole('switch',{name:'Movable walls'}).uncheck();await page.locator('canvas').focus();
+await page.getByRole('switch',{name:'Movable walls'}).uncheck();await page.locator('.viewport canvas').focus();
 await page.keyboard.down('d');await page.waitForTimeout(1000);await page.keyboard.up('d');
 const open=await page.evaluate(()=>window.__studio.camera.position.x);assert.ok(open>6.8);
 const report={closedWallStopX:closed,hiddenWallPassageX:open,errors};assert.deepEqual(errors,[]);
