@@ -6,7 +6,7 @@ const page=await browser.newPage({viewport:{width:1568,height:1004}});
 const errors=[],requests=[];
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 page.on('request',r=>requests.push(r.url()));
-const url=process.env.PROD_URL??'http://127.0.0.1:4182/';
+const url=process.env.PROD_URL??'http://127.0.0.1:4180/';
 await page.goto(url);
 await page.getByRole('button',{name:'Walk',exact:true}).waitFor();
 await page.waitForFunction(()=>!document.querySelector('nav button').disabled,{timeout:120000});

@@ -2,6 +2,8 @@
 
 An English-language Three.js MVP for exploring a studio model in a browser.
 
+[Open the studio](https://miamia111.github.io/d128-studio/)
+
 ## Explore
 
 - **Overview:** drag to orbit, scroll to zoom; on touch screens, drag and pinch.

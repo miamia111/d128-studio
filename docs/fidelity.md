@@ -41,6 +41,7 @@ There are no extra marketing headings, captions, badges, cards or counters.
 - Walking starts at x = 2.80 m and stops around x = 6.32 m at the right partition, rather than crossing it. Eye height 1.80 m places the camera at world y = 1.5682 m, relative to floor y = −0.2318 m.
 - The scene produces approximately 340,345 visible triangles and 299 draw calls in the tested default overview, reduced from approximately 1.71 million triangles in the first web export.
 - Production build checked separately: GLB, local scripts and textures load; viewpoint and Dimensions controls work; no page or console errors. All production resources are same-origin or embedded blobs.
+- The deployed [GitHub Pages site](https://miamia111.github.io/d128-studio/) was also opened in Chrome. The model, viewpoints and readable 3D dimensions loaded successfully with zero captured page or console errors at desktop and mobile viewport sizes. GitHub Actions build and deployment completed successfully.
 - `npm run build`: passes without bundle-size warnings after splitting engine and React chunks.
 
 ## Export and privacy

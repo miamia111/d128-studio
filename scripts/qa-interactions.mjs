@@ -8,7 +8,7 @@ const context=await browser.newContext({viewport:{width:1568,height:1004},device
 const page=await context.newPage();
 page.on('pageerror',e=>results.errors.push(e.message));
 page.on('console',m=>{if(m.type()==='error')results.errors.push(m.text());});
-await page.goto(process.env.QA_URL??'http://127.0.0.1:4181/');
+await page.goto(process.env.QA_URL??'http://127.0.0.1:4180/');
 await page.waitForFunction(()=>window.__studio?.ready,{timeout:120000});
 const snapshot=async name=>{await page.screenshot({path:`qa/${name}.png`});results.screenshots.push(`${name}.png`);};
 const camera=()=>page.evaluate(()=>window.__studio.camera.position.toArray());
@@ -55,7 +55,7 @@ await page.setViewportSize({width:1024,height:768});await page.getByRole('button
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await snapshot('laptop');
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
 const phone=await mobile.newPage();phone.on('pageerror',e=>results.errors.push(e.message));
-await phone.goto(process.env.QA_URL??'http://127.0.0.1:4181/');await phone.waitForFunction(()=>window.__studio?.ready,{timeout:120000});
+await phone.goto(process.env.QA_URL??'http://127.0.0.1:4180/');await phone.waitForFunction(()=>window.__studio?.ready,{timeout:120000});
 assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
 await phone.screenshot({path:'qa/mobile-overview.png'});
 await phone.getByRole('button',{name:'Explore & settings',exact:true}).click();
